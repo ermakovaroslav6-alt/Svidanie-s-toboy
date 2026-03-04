@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nashe Svidanie</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #ffd1dc, #ff69b4);
+    overflow: hidden;
+    text-align: center;
+    color: #fff;
+}
+
+.start-link {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    font-size: 18px;
+    cursor: pointer;
+    text-decoration: underline;
+    color: white;
+}
+
+.container {
+    display: none;
+    padding: 20px;
+    margin-top: 18vh;
+}
+
+h2 {
+    font-size: 24px;
+}
+
+button {
+    margin: 10px;
+    padding: 12px 28px;
+    font-size: 18px;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    background: white;
+    color: #ff1493;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.05);
+    background: #ffe4e1;
+}
+
+#message {
+    margin-top: 25px;
+    font-size: 22px;
+    animation: fadeIn 1.5s ease-in-out;
+}
+
+#countdown {
+    font-size: 20px;
+    margin-top: 15px;
+}
+
+canvas {
+    display: none;
+    margin: 20px auto;
+    max-width: 90%;
+}
+
+@keyframes fadeIn {
+    from {opacity: 0;}
+    to {opacity: 1;}
+}
+
+/* Сердечки */
+.heart {
+    position: absolute;
+    color: #fff;
+    font-size: 20px;
+    animation: floatUp linear infinite;
+}
+
+@keyframes floatUp {
+    from {
+        transform: translateY(100vh) scale(1);
+        opacity: 1;
+    }
+    to {
+        transform: translateY(-10vh) scale(1.5);
+        opacity: 0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="start-link" onclick="openPage()">Nashe Svidanie</div>
+
+<div class="container" id="mainContent">
+    <h2>Тебя ждет незабываемое чувство на 8 марта, готова?</h2>
+    <button onclick="yesAction()">Да</button>
+    <button onclick="noAction()">Нет</button>
+    <canvas id="canvas" width="400" height="200"></canvas>
+    <div id="message"></div>
+    <div id="countdown"></div>
+</div>
+
+<script>
+
+// Сердечки
+function createHeart() {
+    const heart = document.createElement("div");
+    heart.classList.add("heart");
+    heart.innerHTML = "❤";
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.animationDuration = (3 + Math.random() * 3) + "s";
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 6000);
+}
+setInterval(createHeart, 400);
+
+function openPage() {
+    document.querySelector(".start-link").style.display = "none";
+    document.getElementById("mainContent").style.display = "block";
+}
+
+function noAction() {
+    alert("нет, вообще не дело");
+    yesAction();
+}
+
+function yesAction() {
+    const canvas = document.getElementById("canvas");
+    canvas.style.display = "block";
+    const ctx = canvas.getContext("2d");
+    const message = document.getElementById("message");
+
+    let x = 0;
+    const targetX = canvas.width - 60;
+
+    function drawTarget() {
+        ctx.beginPath();
+        ctx.arc(canvas.width - 40, canvas.height/2, 25, 0, Math.PI*2);
+        ctx.fillStyle = "red";
+        ctx.fill();
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        drawTarget();
+
+        ctx.beginPath();
+        ctx.arc(x, canvas.height/2, 8, 0, Math.PI*2);
+        ctx.fillStyle = "black";
+        ctx.fill();
+
+        if (x < targetX) {
+            x += 6;
+            requestAnimationFrame(animate);
+        } else {
+            showFinal();
+        }
+    }
+
+    function showFinal() {
+        canvas.style.display = "none";
+        message.innerHTML = `
+            <h2>Воскресенье. 18:00 ❤️</h2>
+            <p>P.S Оденься свободно, но красиво</p>
+        `;
+        startCountdown();
+    }
+
+    animate();
+}
+
+function startCountdown() {
+    const countdown = document.getElementById("countdown");
+
+    const now = new Date();
+    let year = now.getFullYear();
+    let target = new Date(year, 2, 8, 18, 0, 0);
+
+    if (now > target) {
+        target = new Date(year + 1, 2, 8, 18, 0, 0);
+    }
+
+    function updateTimer() {
+        const now = new Date();
+        const diff = target - now;
+
+        if (diff <= 0) {
+            countdown.innerHTML = "💖 Время пришло!";
+            return;
+        }
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const minutes = Math.floor((diff / (1000 * 60)) % 60);
+        const seconds = Math.floor((diff / 1000) % 60);
+
+        countdown.innerHTML =
+            `До встречи осталось: <br>
+            ${days}д ${hours}ч ${minutes}м ${seconds}с`;
+    }
+
+    setInterval(updateTimer, 1000);
+    updateTimer();
+}
+
+</script>
+
+</body>
+</html>
